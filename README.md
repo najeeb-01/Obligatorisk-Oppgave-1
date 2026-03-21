@@ -67,5 +67,5 @@ Programmet bruker følgende konsepter fra objektorientert programmering:
 * Ingen database er brukt
 * Enkel input-validering
 
-Student:
-  Najeebullah Maroof
+## Student: 
+* Najeebullah Maroof
