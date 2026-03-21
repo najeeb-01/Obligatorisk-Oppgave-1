@@ -2,34 +2,32 @@
 using System.Collections.Generic;
 
 /*
- * Universitetssystem - Obligatorisk oppgave
+ * Universitetssystem - obligatorisk oppgave
  *
- * Kort oversikt over oppgaven (hvor i koden kravene er oppfylt):
- * - Del 1 (innlevering): Kildekoden er Program.cs.
- * - Brukere: klasse `Student` og `Ansatt` arver fra `Bruker` (se under).
- *   - Student har `StudentID`, navn, epost, og liste over kurs => implementert i `Student`.
- *   - Utvekslingsstudent: ekstra felt `HjemUniversitet`, `Land`, `Periode` => implementert i `Student`.
- *   - Ansatt har `AnsattID`, navn, epost, `Stilling`, `Avdeling` => implementert i `Ansatt`.
- * - Kurs: oppretting, påmelding, liste og søk => metoder `OpprettKurs`, `MeldStudent`, `PrintKurs`, `SokKurs`.
- * - Bibliotek: registrere bøker, låne og returnere => `RegistrerBok`, `LanBok`, `ReturnerBok`, `SokBok`.
+ * Dette er en enkel konsollapplikasjon som modellerer et lite universitetssystem.
+ * Koden viser hvordan man kan håndtere brukere (studenter og ansatte), kurs og
+ * et enkelt bibliotek med utlån og historikk. Alle klassene og funksjonene er
+ * lagt i `Program.cs` for enkelhet, men kan deles i egne filer for bedre
+ * struktur.
  *
- * Merk: følgande krav mangler eller er delvis implementert:
- * - Lån knyttet til en bruker (må lagre hvem som låner) er ikke implementert i denne versjonen.
- * - Lånehistorikk / aktive lån er ikke implementert og er merket som TODO.
+ * Implementerte funksjoner:
+ * - Brukere: `Student`, `Utvekslingsstudent` (subklasse av `Student`) og `Ansatt`.
+ * - Kurs: oppretting, påmelding, avmelding, liste og søk.
+ * - Bibliotek: registrere bøker, låne og returnere, vise aktive lån og historikk.
  *
- * Kommentarer i koden forklarer hvor hver funksjon realiseres og hvordan den brukes.
+ * Kommentarene i filen forklarer hvor hver funksjon befinner seg og hvordan den
+ * brukes.
  */
 
-// -------------------------------------------
-// BRUKER
-// -------------------------------------------
+// Bruker
+// Felles baseklasse for alle brukertyper.
 public class Bruker
 {
-    // Felles egenskaper for alle brukere (Student og Ansatt arver dette)
+    // Felles egenskaper for alle brukere. Student og Ansatt arver disse.
     public string Navn { get; set; }
     public string Epost { get; set; }
 
-    // Konstruktør. Kalles når et Bruker-objekt opprettes.
+    // Konstruktør som settes når en bruker opprettes.
     public Bruker(string navn, string epost)
     {
         Navn = navn;
@@ -37,28 +35,19 @@ public class Bruker
     }
 }
 
-// -------------------------------------------
-// STUDENT
-// -------------------------------------------
-// Student arver fra Bruker.
-// : betyr arv i C#.
+// Student
+// Representerer en student. Klassen arver fra `Bruker`.
 public class Student : Bruker
 {
-    // Unike felt for student-rollen (oppgave krav)
+    // Studentens identifikator.
     public string StudentID { get; set; }
 
-    // Ekstra felt for utvekslingsstudent. (Deloppgave: støtte utvekslingsstudenter)
-    // Disse feltene kan være null/empty for vanlige studenter.
-    public string HjemUniversitet { get; set; }
-    public string Land { get; set; }
-    public string Periode { get; set; }
 
-    // Liste over kurs studenten er meldt opp i.
-    // Brukes når student meldes på kurs (MeldStudent) og for å vise oversikt.
+    // Listen over kurs som studenten er meldt opp i.
+    // Denne brukes ved påmelding og når vi viser oversikt.
     public List<Kurs> KursListe { get; set; }
 
-    // Konstruktør: initialiserer Student med id, navn og epost.
-    // Kalles fra programmet når en student registreres (ikke implementert i menyen ennå).
+    // Konstruktør som initialiserer Student med id, navn og epost.
     public Student(string id, string navn, string epost)
         : base(navn, epost)   // Kaller konstruktør i Bruker
     {
@@ -67,18 +56,34 @@ public class Student : Bruker
     }
 }
 
-// -------------------------------------------
-// ANSATT
-// -------------------------------------------
-// Ansatt arver også fra Bruker.
+// Utvekslingsstudent
+// Arver fra `Student` og legger til informasjon om hjemuniversitet, land og periode.
+public class Utvekslingsstudent : Student
+{
+    public string HjemUniversitet { get; set; }
+    public string Land { get; set; }
+    public string Periode { get; set; }
+
+    public Utvekslingsstudent(string id, string navn, string epost,
+        string hjemUniversitet, string land, string periode)
+        : base(id, navn, epost)
+    {
+        HjemUniversitet = hjemUniversitet;
+        Land = land;
+        Periode = periode;
+    }
+}
+
+// Ansatt
+// Representerer en ansatt og arver fra `Bruker`.
 public class Ansatt : Bruker
 {
-    // Unike felt for ansatte (oppgave krav)
+    // Felt som er spesifikke for en ansatt.
     public string AnsattID { get; set; }
     public string Stilling { get; set; } // f.eks. foreleser, bibliotekar
     public string Avdeling { get; set; }
 
-    // Konstruktør for Ansatt. Kan brukes når ansatte skal registreres.
+    // Konstruktør for Ansatt.
     public Ansatt(string id, string navn, string epost,
         string stilling, string avdeling)
         : base(navn, epost)
@@ -89,21 +94,20 @@ public class Ansatt : Bruker
     }
 }
 
-// -------------------------------------------
-// KURS
-// -------------------------------------------
+// Kurs
+// Representerer et kurs med kode, navn, studiepoeng, maks antall plasser og deltakere.
 public class Kurs
 {
-    // Kursinformasjon (oppgave krav: kode, navn, studiepoeng, maks antall)
+    // Kursinformasjon: kode, navn, studiepoeng og maks antall plasser.
     public string Kode { get; set; }
     public string Navn { get; set; }
     public int Studiepoeng { get; set; }
     public int MaksPlasser { get; set; }
 
-    // Liste over deltakere (studenter). Brukes ved påmelding og visning.
+    // Liste over deltakere. Denne brukes ved påmelding og når vi viser kursdeltakere.
     public List<Student> Deltakere { get; set; }
 
-    // Konstruktør: oppretter kursobjekt og initialiserer deltakerlisten.
+    // Konstruktør som oppretter et kurs og initialiserer deltakerlisten.
     public Kurs(string kode, string navn, int studiepoeng, int maks)
     {
         Kode = kode;
@@ -114,19 +118,18 @@ public class Kurs
     }
 }
 
-// -------------------------------------------
-// BOK
-// --------------------------------------------
+// Bok
+// Representerer en bok eller et medie i biblioteket.
 public class Bok
 {
-    // Bok/medie-modell (oppgave krav)
+    // Modell for bok/medie med id, tittel, forfatter, år og antall eksemplarer.
     public int Id { get; set; }
     public string Tittel { get; set; }
     public string Forfatter { get; set; }
     public int Ar { get; set; }
     public int Antall { get; set; } // antall tilgjengelige eksempler
 
-    // Konstruktør for Bok
+    // Konstruktør for Bok.
     public Bok(int id, string tittel, string forfatter, int ar, int antall)
     {
         Id = id;
@@ -137,14 +140,12 @@ public class Bok
     }
 }
 
-// ---------------------------------------------
-// PROGRAM
-// ----------------------------------------------
+// Program
+// Inneholder menyen og all logikk for å håndtere brukere, kurs og bibliotek.
 class Program
 {
-    // Disse listene fungerer som enkel lagring i minnet.
-    // Merk: I en reell applikasjon ville dette vært en database.
-    // Her er de holdt i minnet for enkelhet (oppgave tillater enkel lagring).
+    // De følgende listene fungerer som enkel in-memory lagring.
+    // I en ekte applikasjon ville dette vært i en database.
     static List<Student> studenter = new List<Student>(); // lagrer registrerte studenter
     static List<Ansatt> ansatte = new List<Ansatt>();   // lagrer registrerte ansatte
     static List<Kurs> kursListe = new List<Kurs>();     // alle kurs
@@ -155,42 +156,38 @@ class Program
 
     static void Main(string[] args)
     {
-        // Hovedmeny kjøres i en while-løkke.
+        // Hovedmenyen kjøres i en løkke slik at brukeren kan utføre flere handlinger.
         bool kjør = true;
 
         while (kjør)
         {
             Console.WriteLine("\n[1] Opprett kurs");
             Console.WriteLine("[2] Meld student til kurs");
-            Console.WriteLine("[3] Meld av student fra kurs");
-            Console.WriteLine("[4] Print kurs og deltagere");
-            Console.WriteLine("[5] Søk på kurs");
-            Console.WriteLine("[6] Registrer student");
-            Console.WriteLine("[7] Registrer ansatt");
+            Console.WriteLine("[3] Print kurs og deltagere");
+            Console.WriteLine("[4] Søk på kurs");
+            Console.WriteLine("[5] Søk på bok");
+            Console.WriteLine("[6] Lån bok");
+            Console.WriteLine("[7] Returner bok");
             Console.WriteLine("[8] Registrer bok");
-            Console.WriteLine("[9] Lån bok");
-            Console.WriteLine("[10] Returner bok");
-            Console.WriteLine("[11] Vis aktive lån");
-            Console.WriteLine("[12] Vis lånehistorikk");
+            Console.WriteLine("[9] Registrer student");
+            Console.WriteLine("[10] Registrer ansatt");
             Console.WriteLine("[0] Avslutt");
 
             string valg = Console.ReadLine();
 
-            // Switch brukes for å velge funksjon.
+            // Velg funksjon basert på input fra brukeren.
             switch (valg)
             {
                 case "1": OpprettKurs(); break;
                 case "2": MeldStudent(); break;
-                case "3": MeldAvStudent(); break;
-                case "4": PrintKurs(); break;
-                case "5": SokKurs(); break;
-                case "6": RegistrerStudent(); break;
-                case "7": RegistrerAnsatt(); break;
+                case "3": PrintKurs(); break;
+                case "4": SokKurs(); break;
+                case "5": SokBok(); break;
+                case "6": LanBok(); break;
+                case "7": ReturnerBok(); break;
                 case "8": RegistrerBok(); break;
-                case "9": LanBok(); break;
-                case "10": ReturnerBok(); break;
-                case "11": VisAktiveLaan(); break;
-                case "12": VisHistorikk(); break;
+                case "9": RegistrerStudent(); break;
+                case "10": RegistrerAnsatt(); break;
                 case "0": kjør = false; break;
             }
         }
@@ -226,11 +223,8 @@ class Program
         Console.Write("Navn: ");
         string navn = Console.ReadLine();
 
-        Console.Write("Studiepoeng: ");
-        int sp = int.Parse(Console.ReadLine());
-
-        Console.Write("Maks plasser: ");
-        int maks = int.Parse(Console.ReadLine());
+        int sp = ReadInt("Studiepoeng: ");
+        int maks = ReadInt("Maks plasser: ");
 
         // Oppretter og legger til kurs i kurslisten (krav: Opprette kurs)
         kursListe.Add(new Kurs(kode, navn, sp, maks));
@@ -246,19 +240,24 @@ class Program
         Console.Write("Epost: ");
         string epost = Console.ReadLine();
 
-        Student s = new Student(id, navn, epost);
         Console.Write("Er dette en utvekslingsstudent? (j/n): ");
         string svar = Console.ReadLine();
         if (!string.IsNullOrEmpty(svar) && svar.ToLower().StartsWith("j"))
         {
             Console.Write("Hjemuniversitet: ");
-            s.HjemUniversitet = Console.ReadLine();
+            string hjem = Console.ReadLine();
             Console.Write("Land: ");
-            s.Land = Console.ReadLine();
+            string land = Console.ReadLine();
             Console.Write("Periode (fra–til): ");
-            s.Periode = Console.ReadLine();
+            string periode = Console.ReadLine();
+
+            studenter.Add(new Utvekslingsstudent(id, navn, epost, hjem, land, periode));
         }
-        studenter.Add(s);
+        else
+        {
+            studenter.Add(new Student(id, navn, epost));
+        }
+
         Console.WriteLine("Student registrert.");
     }
 
@@ -304,6 +303,13 @@ class Program
         // Hvis både student og kurs finnes, prøver vi å melde på
         if (funnetStudent != null && funnetKurs != null)
         {
+            // Sjekk om studenten allerede er påmeldt
+            if (funnetKurs.Deltakere.Contains(funnetStudent))
+            {
+                Console.WriteLine("Student er allerede påmeldt dette kurset.");
+                return;
+            }
+
             // Sjekker kapasitet før påmelding (krav: sjekk kapasitet)
             if (funnetKurs.Deltakere.Count < funnetKurs.MaksPlasser)
             {
@@ -390,7 +396,7 @@ class Program
     static void RegistrerBok()
     {
         Console.Write("Id: ");
-        int id = int.Parse(Console.ReadLine());
+        int id = ReadInt("Id: ");
 
         Console.Write("Tittel: ");
         string tittel = Console.ReadLine();
@@ -399,10 +405,10 @@ class Program
         string forfatter = Console.ReadLine();
 
         Console.Write("År: ");
-        int ar = int.Parse(Console.ReadLine());
+        int ar = ReadInt("År: ");
 
         Console.Write("Antall: ");
-        int antall = int.Parse(Console.ReadLine());
+        int antall = ReadInt("Antall: ");
 
         // Legger ny bok i biblioteket (krav: registrere bøker/medier)
         bibliotek.Add(new Bok(id, tittel, forfatter, ar, antall));
@@ -411,8 +417,7 @@ class Program
     // Låner bok hvis tilgjengelig og knytter lånet til en bruker (krav)
     static void LanBok()
     {
-        Console.Write("Bok id: ");
-        int id = int.Parse(Console.ReadLine());
+        int id = ReadInt("Bok id: ");
         Console.Write("Låner ID (StudentID eller AnsattID): ");
         string brukerId = Console.ReadLine();
 
@@ -450,8 +455,7 @@ class Program
     // Returnerer bok og flytter lånet fra aktive til historikk (krav)
     static void ReturnerBok()
     {
-        Console.Write("Bok id: ");
-        int id = int.Parse(Console.ReadLine());
+        int id = ReadInt("Bok id: ");
         Console.Write("Låner ID (StudentID eller AnsattID): ");
         string brukerId = Console.ReadLine();
 
@@ -511,4 +515,16 @@ class Program
     }
 
     // (Tidligere utdatert LanBok/ReturnerBok fjernet — bruker-lånefunksjonalitet er implementert ovenfor.)
+
+    // Hjelpemetode for trygg lesing av heltall
+    static int ReadInt(string prompt)
+    {
+        int value;
+        Console.Write(prompt);
+        while (!int.TryParse(Console.ReadLine(), out value))
+        {
+            Console.Write("Ugyldig tall, prøv igjen: ");
+        }
+        return value;
+    }
 }
